@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Tone.js Kick to AudioBuffer</title>
+  <script src="https://unpkg.com/tone@next/build/Tone.js"></script>
+</head>
+<body style="font-family:sans-serif; text-align:center; padding:2rem;">
+  <h2>Kick with Tone.MembraneSynth → AudioBuffer</h2>
+  <button id="render">Render Kick</button>
+  <p id="status"></p>
+
+  <script>
+    document.getElementById("render").addEventListener("click", async () => {
+      const status = document.getElementById("status");
+      status.textContent = "Rendering...";
+
+      const buffer = await Tone.Offline(async ({ transport }) => {
+        const synth = new Tone.MembraneSynth({
+          pitchDecay: 0.05,
+          octaves: 2,
+          oscillator: { type: "sine", phase: 0 },
+          envelope: { attack: 0.001, decay: 0.3, sustain: 0, release: 0.2 },
+        }).toDestination();
+
+        Tone.Transport.bpm.value = 140;
+        const duration = Tone.Time("8n").toSeconds();
+
+        synth.triggerAttackRelease("C2", duration, 0);
+        transport.start();
+      }, Tone.Time("8n").toSeconds() + 0.5);
+
+      // Play back for testing
+      const player = new Tone.Player(buffer).toDestination();
+      await Tone.start();
+      player.start();
+
+      status.textContent = "Kick rendered and played!";
+      console.log("AudioBuffer:", buffer);
+    });
+  </script>
+</body>
+</html>
